@@ -1,15 +1,21 @@
 apiVersion: v2
 name: itl.eso
-description: Customized External-Secrets
-
+description: >-
+  Wrapper Helm chart around the upstream External Secrets Operator (ESO) chart, for the ITL
+  Talos cluster - this chart only declares the dependency and ITlusions-specific
+  SecretStore/ClusterSecretStore resources (starting with Bitwarden Secrets Manager); ESO
+  itself is installed exactly as upstream ships it, not reimplemented here.
 type: application
-
 version: 1.0.0
-
-appVersion: "1.0.0"
-
-#dependencies:
-#  - name: 
-#    version: ""
-#    repository: ""
-#    alias:
+appVersion: "2.15.0"
+dependencies:
+  # Pinned to the latest stable release as of 2026-12-06 (confirmed via `helm search repo
+  # external-secrets/external-secrets --versions` against the chart's own repo) - bump this
+  # deliberately, not automatically, same as every other dependency across ITlusions' charts.
+  # bitwarden-sdk-server (the companion service Bitwarden Secrets Manager needs) ships AS this
+  # chart's own subchart dependency, pinned by upstream itself at v0.6.0 - gated by
+  # external-secrets.bitwarden-sdk-server.enabled in values.yaml, not something this chart
+  # declares or manages separately.
+  - name: external-secrets
+    version: "2.15.0"
+    repository: "https://charts.external-secrets.io"
